@@ -13,6 +13,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <link rel="preload" as="image" href="/brand/altit-logo.svg?v=3" />
+  <!-- Siempre la versión más nueva: al entrar (y al volver a la pestaña) se comprueba si hay una
+       versión publicada más reciente; si la hay, la página se recarga sola con ella. -->
+  <script>
+    (function () {
+      var V = "mxt4w7h0";
+      var url = new URL(location.href);
+      if (url.searchParams.has("v")) {            // quita la marca de versión de la barra de direcciones
+        url.searchParams.delete("v");
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
+      if (V.indexOf("__") === 0) return;           // en pruebas locales no hace nada
+      function check() {
+        fetch("/version.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.v || d.v === V) return;
+            var key = "altit-reload-" + d.v;
+            try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
+            location.replace(location.pathname + "?v=" + encodeURIComponent(d.v) + location.hash);
+          })
+          .catch(function () {});
+      }
+      check();
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+    })();
+  </script>
   <title>Videoclip — ALTIT PRODUCTIONS</title>
   <meta name="description" content="Fotografía y vídeo de eventos, lifestyle y marcas. ¿Tienes un proyecto en mente? Vamos a crearlo." />
   <link rel="canonical" href="https://altitproductions.com/WorkVideoclip/" />

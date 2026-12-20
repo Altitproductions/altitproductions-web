@@ -1,2 +1,0 @@
-Fotos y vídeos de las tiras de película ("Selected frames") de Work.
-La lista está en src/data/wall.js. Vídeos: .mp4 en bucle, sin sonido, de 8 segundos como máximo.

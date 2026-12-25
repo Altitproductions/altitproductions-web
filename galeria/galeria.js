@@ -93,6 +93,13 @@
     f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
   }
 
+  // Backblaze responde a un archivo que no existe sin cabeceras CORS, y el navegador lo ve como
+  // fallo de red. Si ping.json sí carga, la conexión va bien y lo que faltaba era el archivo.
+  function missingOr(err, missing) {
+    return fetch(DATA_BASE + '/ping.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (r.ok) throw missing; throw err; }, function () { throw err; });
+  }
+
   // Sin enlace directo: la contraseña sola indica qué galería abrir
   function findSlug(password) {
     var enc = new TextEncoder();
@@ -102,7 +109,9 @@
       })
       .then(function (bits) {
         var hex = Array.prototype.map.call(new Uint8Array(bits), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-        return fetch(DATA_BASE + '/k/' + hex + '.json', { cache: 'no-store' });
+        var wrong = new Error('wrong'); wrong.name = 'OperationError';
+        return fetch(DATA_BASE + '/k/' + hex + '.json', { cache: 'no-store' })
+          .catch(function (err) { return missingOr(err, wrong); });
       })
       .then(function (r) {
         if (!r.ok) { var e = new Error('wrong'); e.name = 'OperationError'; throw e; }
@@ -125,7 +134,9 @@
         });
     }
     var lockP = lockData ? Promise.resolve(lockData)
-      : fetch(base + 'lock.json', { cache: 'no-store' }).then(function (r) {
+      : fetch(base + 'lock.json', { cache: 'no-store' })
+        .catch(function (err) { return missingOr(err, new Error('nogallery')); })
+        .then(function (r) {
           if (!r.ok) throw new Error('nogallery');
           return r.json();
         }).then(function (j) { lockData = j; return j; });

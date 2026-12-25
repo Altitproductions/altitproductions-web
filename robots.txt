@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /galeria/
 
 Sitemap: https://altitproductions.com/sitemap.xml

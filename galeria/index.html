@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.backblazeb2.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="referrer" content="no-referrer" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0b0b" />
+<title>Galería privada — ALTIT PRODUCTIONS</title>
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico?v=3" sizes="any" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=3" />
+<link rel="stylesheet" href="/galeria/galeria.css?v=2" />
+</head>
+<body>
+<!-- 1 · Candado -->
+<section id="lock" class="lock">
+  <img class="lock-logo" src="/brand/altit-logo.svg?v=3" alt="ALTIT PRODUCTIONS" />
+  <p class="mono lock-label">Galería privada</p>
+  <form id="lock-form" class="lock-form" autocomplete="off">
+    <label class="sr" for="pw">Contraseña</label>
+    <input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password" spellcheck="false" />
+    <button type="submit" id="pw-btn">Entrar</button>
+  </form>
+  <p id="lock-msg" class="mono lock-msg" role="alert"></p>
+</section>
+
+<!-- 2 · Galería -->
+<main id="gallery" class="gallery" hidden>
+  <header class="cover cs-center" id="cover">
+    <div class="cv-media">
+      <div class="cv-pic"><img id="cover-img" alt="" /></div>
+      <div class="cv-pic cv-pic2"><img id="cover-img2" alt="" /></div>
+    </div>
+    <div class="cover-shade"></div>
+    <div class="cv-frame" aria-hidden="true"></div>
+    <img class="cover-logo" src="/brand/altit-logo.svg?v=3" alt="ALTIT PRODUCTIONS" />
+    <div class="cover-text">
+      <h1 id="g-title"></h1>
+      <p id="g-date" class="mono"></p>
+      <a href="#grid" class="cover-btn mono">Ver galería</a>
+    </div>
+  </header>
+
+  <nav class="bar" id="bar">
+    <div class="bar-title">
+      <strong id="bar-title"></strong>
+      <span id="bar-count" class="mono"></span>
+    </div>
+    <button id="dl-all" class="btn-red mono" type="button">Descargar todo</button>
+  </nav>
+
+  <section id="grid" class="grid" aria-label="Fotos"></section>
+
+  <footer class="foot mono">
+    <img src="/brand/altit-logo.svg?v=3" alt="ALTIT PRODUCTIONS" />
+    <span>Fotos entregadas en calidad original · <a href="/">altitproductions.com</a></span>
+  </footer>
+</main>
+
+<!-- Visor -->
+<div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Foto">
+  <img id="lb-img" alt="" />
+  <div class="lb-top mono">
+    <span id="lb-count"></span>
+    <div>
+      <button id="lb-dl" type="button" class="lb-btn">Descargar</button>
+      <button id="lb-x" type="button" class="lb-btn" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <button id="lb-prev" class="lb-nav lb-prev" type="button" aria-label="Anterior">‹</button>
+  <button id="lb-next" class="lb-nav lb-next" type="button" aria-label="Siguiente">›</button>
+  <div id="lb-spin" class="spin"></div>
+</div>
+
+<!-- Progreso de descarga -->
+<div id="toast" class="toast mono" hidden></div>
+
+<script src="/galeria/galeria.js?v=2"></script>
+</body>
+</html>

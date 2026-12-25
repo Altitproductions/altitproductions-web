@@ -10,7 +10,7 @@
   'use strict';
 
   // Dónde están guardadas las galerías cifradas (Backblaze B2).
-  var DATA_BASE = '/_galerias';
+  var DATA_BASE = 'https://f003.backblazeb2.com/file/Altitproductions-Galerias';
 
   var $ = function (id) { return document.getElementById(id); };
   var STYLES = ['center', 'middle', 'left', 'frame', 'stripe', 'divider', 'novel', 'vintage'];

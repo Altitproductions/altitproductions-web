@@ -13,6 +13,31 @@
   var DATA_BASE = 'https://f003.backblazeb2.com/file/Altitproductions-Galerias';
 
   var $ = function (id) { return document.getElementById(id); };
+
+  // Idioma: el mismo que el visitante eligió en la web (ES por defecto)
+  var EN = false;
+  try { EN = localStorage.getItem('altit-lang') === 'en'; } catch (e) {}
+  function T(es, en) { return EN ? en : es; }
+  function translatePage() {
+    if (!EN) return;
+    document.documentElement.lang = 'en';
+    document.title = 'Private gallery — ALTIT PRODUCTIONS';
+    var set = function (sel, prop, val) { var el = document.querySelector(sel); if (el) el[prop] = val; };
+    set('.lock-label', 'textContent', 'Private gallery');
+    set('label[for=pw]', 'textContent', 'Password');
+    set('#pw', 'placeholder', 'Password');
+    set('#pw-btn', 'textContent', 'Enter');
+    set('.cover-btn', 'textContent', 'View gallery');
+    set('#dl-all', 'textContent', 'Download all');
+    set('#lb-dl', 'textContent', 'Download');
+    set('.foot span', 'innerHTML', 'Photos delivered in original quality · <a href="/">altitproductions.com</a>');
+    $('grid').setAttribute('aria-label', 'Photos');
+    $('lb').setAttribute('aria-label', 'Photo');
+    $('lb-x').setAttribute('aria-label', 'Close');
+    $('lb-prev').setAttribute('aria-label', 'Previous');
+    $('lb-next').setAttribute('aria-label', 'Next');
+  }
+  translatePage();
   var STYLES = ['center', 'middle', 'left', 'frame', 'stripe', 'divider', 'novel', 'vintage'];
   var FONTS = ['anton', 'altit', 'archivo', 'montserrat', 'playfair', 'playfair-i', 'cormorant', 'cormorant-i', 'bodoni', 'italiana', 'vibes', 'marker'];
   var LOOKUP_SALT = 'altit-galerias-v1';
@@ -96,7 +121,7 @@
       return findSlug(password).then(function () { $('pw-btn').disabled = false; return unlock(password, remember); })
         .catch(function (err) {
           $('pw-btn').disabled = false;
-          showLockError(err && err.name === 'OperationError' ? 'Contraseña incorrecta' : 'No se ha podido abrir. Revisa tu conexión');
+          showLockError(err && err.name === 'OperationError' ? T('Contraseña incorrecta', 'Wrong password') : T('No se ha podido abrir. Revisa tu conexión', 'Could not open it. Check your connection'));
         });
     }
     var lockP = lockData ? Promise.resolve(lockData)
@@ -116,9 +141,9 @@
       .catch(function (err) {
         key = null;
         try { sessionStorage.removeItem('altit-g-' + slug); } catch (e) {}
-        if (err && err.message === 'nogallery') showLockError('Esta galería no existe o ya no está disponible');
-        else if (err && err.name === 'OperationError') showLockError('Contraseña incorrecta');
-        else showLockError('No se ha podido abrir. Revisa tu conexión');
+        if (err && err.message === 'nogallery') showLockError(T('Esta galería no existe o ya no está disponible', 'This gallery does not exist or is no longer available'));
+        else if (err && err.name === 'OperationError') showLockError(T('Contraseña incorrecta', 'Wrong password'));
+        else showLockError(T('No se ha podido abrir. Revisa tu conexión', 'Could not open it. Check your connection'));
       })
       .then(function () { $('pw-btn').disabled = false; });
   }
@@ -126,7 +151,7 @@
   $('lock-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var pw = $('pw').value.trim();
-    if (!pw) { showLockError('Escribe la contraseña'); return; }
+    if (!pw) { showLockError(T('Escribe la contraseña', 'Enter the password')); return; }
     unlock(pw, true);
   });
 
@@ -159,7 +184,7 @@
     $('g-title').textContent = m.title;
     $('g-date').textContent = m.date || '';
     $('bar-title').textContent = m.title;
-    $('bar-count').textContent = m.photos.length + ' fotos';
+    $('bar-count').textContent = m.photos.length + T(' fotos', ' photos');
     $('lock').hidden = true;
     $('gallery').hidden = false;
 
@@ -210,12 +235,12 @@
       el.style.height = '0';
       el.dataset.i = i;
       var img = document.createElement('img');
-      img.alt = 'Foto ' + (i + 1);
+      img.alt = T('Foto ', 'Photo ') + (i + 1);
       el.appendChild(img);
       var dl = document.createElement('button');
       dl.className = 'ph-dl';
       dl.type = 'button';
-      dl.setAttribute('aria-label', 'Descargar foto ' + (i + 1));
+      dl.setAttribute('aria-label', T('Descargar foto ', 'Download photo ') + (i + 1));
       dl.innerHTML = DL_ICON;
       dl.addEventListener('click', function (e) { e.stopPropagation(); downloadOne(i, dl); });
       el.appendChild(dl);
@@ -264,12 +289,12 @@
   function downloadOne(i, btn) {
     var p = manifest.photos[i];
     if (btn) btn.disabled = true;
-    toast('Preparando <b>' + esc(p.name) + '</b>…');
+    toast(T('Preparando', 'Preparing') + ' <b>' + esc(p.name) + '</b>…');
     return getPhoto(p, 'o').then(function (url) {
       saveBlobUrl(url, p.name);
-      toast('Descargada en calidad original ✓', 2200);
+      toast(T('Descargada en calidad original ✓', 'Downloaded in original quality ✓'), 2200);
     }).catch(function () {
-      toast('No se ha podido descargar. Inténtalo de nuevo', 3500);
+      toast(T('No se ha podido descargar. Inténtalo de nuevo', 'Download failed. Please try again'), 3500);
     }).then(function () { if (btn) btn.disabled = false; });
   }
 
@@ -296,8 +321,8 @@
             return fetchBuf('o/' + p.id + '.bin').then(decrypt).then(function (buf) {
               files.push({ name: p.name, data: new Uint8Array(buf) });
               done++;
-              toast('Descargando fotos en calidad original <b>' + done + ' / ' + photos.length + '</b>' +
-                (parts.length > 1 ? '<br>Parte ' + (pi + 1) + ' de ' + parts.length : ''));
+              toast(T('Descargando fotos en calidad original', 'Downloading photos in original quality') + ' <b>' + done + ' / ' + photos.length + '</b>' +
+                (parts.length > 1 ? '<br>' + T('Parte ', 'Part ') + (pi + 1) + T(' de ', ' of ') + parts.length : ''));
             });
           });
         });
@@ -310,9 +335,9 @@
       });
     });
     chain.then(function () {
-      toast('Descarga completa ✓ ' + photos.length + ' fotos', 4000);
+      toast(T('Descarga completa ✓ ', 'Download complete ✓ ') + photos.length + T(' fotos', ' photos'), 4000);
     }).catch(function () {
-      toast('Se ha cortado la descarga. Vuelve a intentarlo', 4000);
+      toast(T('Se ha cortado la descarga. Vuelve a intentarlo', 'The download was interrupted. Please try again'), 4000);
     }).then(function () { btn.disabled = false; });
   });
 
@@ -417,7 +442,7 @@
   // ---------- Arranque ----------
   if (!window.crypto || !crypto.subtle) {
     $('lock-form').hidden = true;
-    $('lock-msg').textContent = 'Tu navegador es demasiado antiguo. Abre el enlace en Chrome, Safari o Edge actualizados';
+    $('lock-msg').textContent = T('Tu navegador es demasiado antiguo. Abre el enlace en Chrome, Safari o Edge actualizados', 'Your browser is too old. Open the link in an up-to-date Chrome, Safari or Edge');
   } else {
     var saved = null;
     try { if (slug) saved = sessionStorage.getItem('altit-g-' + slug); } catch (e) {}

@@ -144,8 +144,9 @@ a { color: inherit; }
 .btn-red:disabled { opacity: .6; cursor: wait; }
 
 /* ---------- Cuadrícula ---------- */
-.grid { display: flex; align-items: flex-start; gap: clamp(18px, 2.2vw, 30px); padding: 30px clamp(16px, 4vw, 56px) 50px; scroll-margin-top: 60px; }
-.col { flex: 1; min-width: 0; }
+.grid { --g: clamp(18px, 2.2vw, 30px); padding: 30px clamp(16px, 4vw, 56px) 50px; scroll-margin-top: 60px; }
+.row { display: flex; justify-content: center; align-items: flex-start; gap: var(--g); margin-bottom: clamp(20px, 2.6vw, 34px); }
+.row .ph { margin-bottom: 0; flex: none; width: calc((100% - (var(--cols) - 1) * var(--g)) / var(--cols) * var(--span, 1) + var(--g) * (var(--span, 1) - 1)); }
 /* Marco blanco tipo copia impresa, como en las galerías públicas de la web */
 .ph { --pad: 12px; position: relative; margin-bottom: clamp(20px, 2.6vw, 34px); padding: var(--pad) var(--pad) calc(var(--pad) * 3); background: #ecebe6; cursor: zoom-in;
   box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 24px 60px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4);
@@ -162,7 +163,8 @@ a { color: inherit; }
 .ph:hover .ph-dl, .ph-dl:focus-visible { opacity: 1; }
 @media (hover: none) { .ph-dl { opacity: 1; } }
 @media (max-width: 640px) {
-  .grid { gap: 12px; padding: 18px 12px 30px; }
+  .grid { --g: 12px; padding: 18px 12px 30px; }
+  .row { margin-bottom: 14px; }
   .ph { --pad: 6px; margin-bottom: 14px; }
   .ph-num { font-size: 7px; letter-spacing: .25em; }
   .ph-dl { width: 32px; height: 32px; right: 6px; bottom: 6px; }

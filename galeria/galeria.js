@@ -270,20 +270,27 @@
     tiles.forEach(function (el) { if (io) io.observe(el); else loadTile(el); });
     var lastCols = 0;
     window.addEventListener('resize', function () { if (cols() !== lastCols) layout(); });
+    // Filas: cada vertical ocupa 1 hueco y cada horizontal 2 (se ven más grandes).
+    // Si a una fila solo le queda 1 hueco y toca una horizontal, se adelanta la siguiente vertical.
     function layout() {
       var n = cols(); lastCols = n;
       grid.innerHTML = '';
-      var colEls = [], heights = [];
-      for (var c = 0; c < n; c++) {
-        var ce = document.createElement('div'); ce.className = 'col';
-        grid.appendChild(ce); colEls.push(ce); heights.push(0);
+      grid.style.setProperty('--cols', n);
+      var queue = tiles.slice(), row = null, left = 0;
+      var span = function (el) { var p = manifest.photos[+el.dataset.i]; return p.w / p.h > 1.15 ? Math.min(2, n) : 1; };
+      while (queue.length) {
+        if (left === 0) { row = document.createElement('div'); row.className = 'row'; grid.appendChild(row); left = n; }
+        var k = 0;
+        if (span(queue[0]) > left) {
+          k = -1;
+          for (var j = 1; j < Math.min(queue.length, 6); j++) if (span(queue[j]) <= left) { k = j; break; }
+          if (k < 0) { left = 0; continue; }   // no cabe nada: fila nueva
+        }
+        var el = queue.splice(k, 1)[0], sp = span(el);
+        el.style.setProperty('--span', sp);
+        row.appendChild(el);
+        left -= sp;
       }
-      tiles.forEach(function (el) {
-        var p = manifest.photos[+el.dataset.i];
-        var k = heights.indexOf(Math.min.apply(null, heights));
-        colEls[k].appendChild(el);
-        heights[k] += p.h / p.w;
-      });
     }
   }
   function cols() {

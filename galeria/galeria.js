@@ -242,19 +242,27 @@
     manifest.photos.forEach(function (p, i) {
       var el = document.createElement('div');
       el.className = 'ph';
-      el.style.paddingBottom = (p.h / p.w * 100).toFixed(3) + '%';
-      el.style.height = '0';
       el.dataset.i = i;
+      // Marco blanco tipo copia impresa, ligeramente torcido (como en las galerías públicas)
+      el.style.setProperty('--tilt', (((i * 9301 + 49297) % 233280) / 233280 * 2.4 - 1.2).toFixed(2) + 'deg');
+      var pic = document.createElement('div');
+      pic.className = 'ph-pic';
+      pic.style.paddingBottom = (p.h / p.w * 100).toFixed(3) + '%';
       var img = document.createElement('img');
       img.alt = T('Foto ', 'Photo ') + (i + 1);
-      el.appendChild(img);
+      pic.appendChild(img);
       var dl = document.createElement('button');
       dl.className = 'ph-dl';
       dl.type = 'button';
       dl.setAttribute('aria-label', T('Descargar foto ', 'Download photo ') + (i + 1));
       dl.innerHTML = DL_ICON;
       dl.addEventListener('click', function (e) { e.stopPropagation(); downloadOne(i, dl); });
-      el.appendChild(dl);
+      pic.appendChild(dl);
+      el.appendChild(pic);
+      var num = document.createElement('span');
+      num.className = 'ph-num';
+      num.textContent = 'N · ' + ('00' + (i + 1)).slice(-3);
+      el.appendChild(num);
       el.addEventListener('click', function () { openLb(i); });
       tiles.push(el);
     });

@@ -229,8 +229,23 @@
   var DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
 
   var tiles = [];
+  // Reparte las horizontales a lo largo de la galería para que se intercalen con las verticales
+  function spreadOrder(photos) {
+    var H = [], V = [];
+    photos.forEach(function (p) { (p.w / p.h > 1.15 ? H : V).push(p); });
+    if (!H.length || !V.length) return photos.slice();
+    var out = [], n = photos.length, hi = 0, vi = 0;
+    for (var pos = 0; pos < n; pos++) {
+      var wantH = hi < H.length && pos >= Math.round((hi + 0.5) * n / H.length - 0.5);
+      if ((wantH || vi >= V.length) && hi < H.length) out.push(H[hi++]);
+      else out.push(V[vi++]);
+    }
+    return out;
+  }
+
   function buildGrid() {
     var grid = $('grid');
+    manifest.photos = spreadOrder(manifest.photos);
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
@@ -270,32 +285,41 @@
     tiles.forEach(function (el) { if (io) io.observe(el); else loadTile(el); });
     var lastCols = 0;
     window.addEventListener('resize', function () { if (cols() !== lastCols) layout(); });
-    // Filas: cada vertical ocupa 1 hueco y cada horizontal 2 (se ven más grandes).
-    // Si a una fila solo le queda 1 hueco y toca una horizontal, se adelanta la siguiente vertical.
     function layout() {
       var n = cols(); lastCols = n;
       grid.innerHTML = '';
       grid.style.setProperty('--cols', n);
-      var queue = tiles.slice(), row = null, left = 0;
-      var span = function (el) { var p = manifest.photos[+el.dataset.i]; return p.w / p.h > 1.15 ? Math.min(2, n) : 1; };
-      while (queue.length) {
-        if (left === 0) { row = document.createElement('div'); row.className = 'row'; grid.appendChild(row); left = n; }
-        var k = 0;
-        if (span(queue[0]) > left) {
-          k = -1;
-          for (var j = 1; j < Math.min(queue.length, 6); j++) if (span(queue[j]) <= left) { k = j; break; }
-          if (k < 0) { left = 0; continue; }   // no cabe nada: fila nueva
-        }
-        var el = queue.splice(k, 1)[0], sp = span(el);
-        el.style.setProperty('--span', sp);
-        row.appendChild(el);
-        left -= sp;
+      grid.className = 'grid ' + (n === 2 ? 'is-rows' : 'is-cols');
+      if (n === 2) {
+        // Móvil: cada horizontal a todo el ancho y las verticales de dos en dos
+        var row = null, left = 0;
+        tiles.forEach(function (el) {
+          var p = manifest.photos[+el.dataset.i], sp = p.w / p.h > 1.15 ? 2 : 1;
+          if (sp > left) { row = document.createElement('div'); row.className = 'row'; grid.appendChild(row); left = 2; }
+          el.style.setProperty('--span', sp);
+          row.appendChild(el);
+          left -= sp;
+        });
+        return;
       }
+      // Ordenador: columnas escalonadas como en las galerías públicas; cada foto va a la columna más corta
+      var colEls = [], heights = [];
+      for (var c = 0; c < n; c++) {
+        var ce = document.createElement('div'); ce.className = 'col';
+        grid.appendChild(ce); colEls.push(ce); heights.push(c * 0.18);   // ligero escalón inicial
+      }
+      tiles.forEach(function (el) {
+        var p = manifest.photos[+el.dataset.i];
+        var k = heights.indexOf(Math.min.apply(null, heights));
+        el.style.setProperty('--span', 1);
+        colEls[k].appendChild(el);
+        heights[k] += p.h / p.w + 0.22;   // alto de la foto + marco y hueco
+      });
     }
   }
   function cols() {
     var w = window.innerWidth;
-    return w <= 640 ? 2 : w <= 1100 ? 3 : 4;
+    return w <= 640 ? 2 : 3;
   }
   function loadTile(el) {
     var p = manifest.photos[+el.dataset.i];

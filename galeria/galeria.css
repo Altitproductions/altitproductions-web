@@ -196,3 +196,12 @@ a { color: inherit; }
 
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 30; background: #161616; border: 1px solid rgba(236,235,230,.15); padding: 14px 20px; border-radius: 12px; max-width: 92vw; text-align: center; line-height: 1.6; }
 .toast b { color: var(--red); font-weight: 400; }
+
+/* ---------- Volver a la web ---------- */
+.back { position: fixed; z-index: 15; left: clamp(14px, 2.6vw, 36px); bottom: clamp(14px, 3vh, 30px); display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 16px 9px 12px; border-radius: 999px; color: rgba(236,235,230,.7); text-decoration: none;
+  background: rgba(11,11,11,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: color .25s, background .25s; }
+.back svg { transition: transform .3s ease; }
+.back:hover { color: #fff; background: rgba(11,11,11,.8); }
+.back:hover svg { transform: translateX(-4px); }
+@media (max-width: 640px) { .back { padding: 8px 13px 8px 10px; font-size: 10px; } .back svg { width: 19px; height: 19px; } }

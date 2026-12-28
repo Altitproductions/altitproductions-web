@@ -30,6 +30,7 @@
     set('.cover-btn', 'textContent', 'View gallery');
     set('#dl-all', 'textContent', 'Download all');
     set('#lb-dl', 'textContent', 'Download');
+    set('#back-label', 'textContent', 'Back');
     set('.foot span', 'innerHTML', 'Photos delivered in original quality · <a href="/">altitproductions.com</a>');
     $('grid').setAttribute('aria-label', 'Photos');
     $('lb').setAttribute('aria-label', 'Photo');

@@ -205,3 +205,8 @@ a { color: inherit; }
 .back:hover { color: #fff; background: rgba(11,11,11,.8); }
 .back:hover svg { transform: translateX(-4px); }
 @media (max-width: 640px) { .back { padding: 8px 13px 8px 10px; font-size: 10px; } .back svg { width: 19px; height: 19px; } }
+
+/* Los logos llevan a la web (Work) */
+.cover-logo, .lock-logo { display: block; transition: opacity .25s, transform .25s; }
+.cover-logo img, .lock-logo img { display: block; width: 100%; height: auto; }
+.cover-logo:hover, .lock-logo:hover { opacity: .85; }

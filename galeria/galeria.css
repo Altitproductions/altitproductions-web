@@ -151,7 +151,7 @@ a { color: inherit; }
 .row { display: flex; justify-content: center; align-items: flex-start; gap: var(--g); margin-bottom: clamp(20px, 2.6vw, 34px); }
 .row .ph { margin-bottom: 0; flex: none; width: calc((100% - (var(--cols) - 1) * var(--g)) / var(--cols) * var(--span, 1) + var(--g) * (var(--span, 1) - 1)); }
 /* Marco blanco tipo copia impresa, como en las galerías públicas de la web */
-.ph { --pad: 12px; position: relative; margin-bottom: clamp(20px, 2.6vw, 34px); padding: var(--pad) var(--pad) calc(var(--pad) * 3); background: #ecebe6; cursor: zoom-in;
+.ph { --pad: 12px; position: relative; margin-bottom: clamp(20px, 2.6vw, 34px); padding: var(--pad) var(--pad) calc(var(--pad) * 3); background: #ecebe6; cursor: pointer;
   box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 24px 60px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4);
   transform: rotate(var(--tilt, 0deg)); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .ph:hover { transform: rotate(0deg) translateY(-4px) scale(1.01); }
